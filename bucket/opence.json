@@ -3,9 +3,6 @@
     "jsonpath": "$.tag_name",
     "url": "https://api.github.com/repos/OpenCommunityEdition/OpenCE/releases/latest"
   },
-  "shortcuts": [
-    ["OpenCE.exe", "OpenCE"]
-  ],
   "version": "build-706",
   "license": "AGPL-3.0-or-later",
   "autoupdate": {
