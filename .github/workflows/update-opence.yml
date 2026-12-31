@@ -18,12 +18,17 @@ jobs:
 
       - name: Update OpenCE manifest
         shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           $ErrorActionPreference = "Stop"
 
           $api = "https://api.github.com/repos/OpenCommunityEdition/OpenCE/releases/latest"
 
-          $release = Invoke-RestMethod -Uri $api
+          $release = Invoke-RestMethod -Uri $api -Headers @{
+              Authorization = "Bearer $env:GITHUB_TOKEN"
+              Accept = "application/vnd.github+json"
+          }
           $zip = $release.assets | Where-Object name -eq "halo-windows-release.zip"
           $sums = $release.assets | Where-Object name -eq "SHA256SUMS"
 
