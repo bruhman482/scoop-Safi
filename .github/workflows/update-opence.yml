@@ -1,0 +1,85 @@
+name: Update OpenCE Scoop manifest
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get repository
+        uses: actions/checkout@v4
+
+      - name: Update OpenCE manifest
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+
+          $api = "https://api.github.com/repos/OpenCommunityEdition/OpenCE/releases/latest"
+
+          $release = Invoke-RestMethod -Uri $api
+          $zip = $release.assets | Where-Object name -eq "halo-windows-release.zip"
+          $sums = $release.assets | Where-Object name -eq "SHA256SUMS"
+
+          if (!$zip -or !$sums) {
+            throw "Release files not found."
+          }
+
+          $sumFile = "$env:RUNNER_TEMP/SHA256SUMS"
+
+          Invoke-WebRequest -Uri $sums.browser_download_url -OutFile $sumFile
+
+          $match = Select-String -Path $sumFile -Pattern '^\s*([a-fA-F0-9]{64})\s+\*?halo-windows-release\.zip\s*$'
+
+          if (!$match) {
+            throw "Checksum not found."
+          }
+
+          $hash = $match.Matches[0].Groups[1].Value.ToLowerInvariant()
+
+          $manifest = @{
+            version = $release.tag_name
+            description = "Open Community Edition - Halo Combat Evolved"
+            homepage = "https://github.com/OpenCommunityEdition/OpenCE"
+            license = "AGPL-3.0-or-later"
+            url = $zip.browser_download_url
+            hash = $hash
+            checkver = @{
+              url = $api
+              jsonpath = '$.tag_name'
+            }
+            autoupdate = @{
+              url = 'https://github.com/OpenCommunityEdition/OpenCE/releases/download/$version/halo-windows-release.zip'
+            }
+            persist = @(
+              "maps",
+              "custom_maps",
+              "mcc_maps",
+              "mods",
+              "config.toml"
+            )
+            shortcuts = @(
+              @("OpenCE.exe", "OpenCE")
+            )
+          }
+
+          New-Item -ItemType Directory -Force bucket | Out-Null
+
+          $manifest | ConvertTo-Json -Depth 10 |
+            Set-Content bucket/opence.json -Encoding utf8
+
+      - name: Save updated manifest
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bucket/opence.json
+          git diff --cached --quiet || (
+            git commit -m "Update OpenCE manifest"
+            git push
+          )
