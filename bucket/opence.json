@@ -1,21 +1,26 @@
 {
-  "checkver": {
-    "jsonpath": "$.tag_name",
-    "url": "https://api.github.com/repos/OpenCommunityEdition/OpenCE/releases/latest"
-  },
-  "version": "build-706",
-  "license": "AGPL-3.0-or-later",
-  "autoupdate": {
-    "url": "https://github.com/OpenCommunityEdition/OpenCE/releases/download/$version/halo-windows-release.zip"
-  },
+  "shortcuts": [
+    "OpenCE.exe",
+    "OpenCE"
+  ],
   "hash": "a70910b58fde2ae259e0863f75572707dd63ca6e63cd08c324274c58894468d3",
   "homepage": "https://github.com/OpenCommunityEdition/OpenCE",
   "description": "Open Community Edition - Halo Combat Evolved",
-  "url": "https://github.com/OpenCommunityEdition/OpenCE/releases/download/build-706/halo-windows-release.zip",
   "persist": [
     "maps",
     "custom_maps",
     "mcc_maps",
-    "mods"
-  ]
+    "mods",
+    "config.toml"
+  ],
+  "version": "build-706",
+  "autoupdate": {
+    "url": "https://github.com/OpenCommunityEdition/OpenCE/releases/download/$version/halo-windows-release.zip"
+  },
+  "url": "https://github.com/OpenCommunityEdition/OpenCE/releases/download/build-706/halo-windows-release.zip",
+  "license": "AGPL-3.0-or-later",
+  "checkver": {
+    "jsonpath": "$.tag_name",
+    "url": "https://api.github.com/repos/OpenCommunityEdition/OpenCE/releases/latest"
+  }
 }
